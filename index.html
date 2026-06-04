@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#9B59B6" />
+  <link rel="manifest" href="manifest.json" />
+  <title>你今天真美</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #1a0533 0%, #4a1080 40%, #9b3fd4 80%, #f0c040 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+    }
+
+    /* 星星背景 */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50%       { opacity: 1;   transform: scale(1.4); }
+    }
+
+    /* 花瓣漂浮 */
+    .petal {
+      position: fixed;
+      font-size: 1.4rem;
+      animation: petalFall linear infinite;
+      opacity: 0.8;
+      z-index: 0;
+      pointer-events: none;
+    }
+    @keyframes petalFall {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* 卡片 */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255,255,255,0.10);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 36px;
+      padding: 44px 36px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      max-width: 340px;
+      width: 90%;
+      box-shadow: 0 8px 48px rgba(100,0,200,0.4), 0 0 0 1px rgba(255,255,255,0.1);
+    }
+
+    .crown {
+      font-size: 2.6rem;
+      animation: floatCrown 2.5s ease-in-out infinite;
+    }
+    @keyframes floatCrown {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    .title {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 6px;
+      font-weight: 300;
+    }
+
+    /* 大按钮文字 */
+    .love-btn {
+      cursor: pointer;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #c471ed, #f64f59, #f0c040);
+      border: none;
+      border-radius: 999px;
+      padding: 20px 52px;
+      box-shadow: 0 8px 32px rgba(196,113,237,0.5);
+      transition: transform 0.12s, box-shadow 0.12s;
+      user-select: none;
+      letter-spacing: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .love-btn:active { transform: scale(0.92); }
+    .love-btn:hover  { transform: scale(1.05); box-shadow: 0 12px 40px rgba(196,113,237,0.7); }
+
+    /* 波纹 */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim { to { transform: scale(5); opacity: 0; } }
+
+    /* 照片 */
+    .photo-wrap {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid rgba(255,255,255,0.4);
+      box-shadow: 0 0 0 3px rgba(196,113,237,0.5), 0 8px 32px rgba(100,0,200,0.4);
+    }
+    .photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    /* 提示 */
+    .hint {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 2px;
+    }
+
+    /* 气泡 */
+    .bubble {
+      position: fixed;
+      z-index: 999;
+      background: linear-gradient(135deg, #c471ed, #f64f59);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      border-radius: 24px;
+      padding: 16px 32px;
+      pointer-events: none;
+      animation: bubblePop 2s ease forwards;
+      white-space: nowrap;
+      box-shadow: 0 8px 32px rgba(196,113,237,0.5);
+    }
+    @keyframes bubblePop {
+      0%   { opacity:0; transform: scale(0.5) translateY(0); }
+      15%  { opacity:1; transform: scale(1.1) translateY(-10px); }
+      30%  { transform: scale(1) translateY(0); }
+      70%  { opacity:1; }
+      100% { opacity:0; transform: scale(0.9) translateY(-40px); }
+    }
+
+    /* 爆炸粒子 */
+    .burst {
+      position: fixed;
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 998;
+      animation: burstAway 1s ease forwards;
+    }
+    @keyframes burstAway {
+      0%   { opacity:1; transform: translate(0,0) scale(1); }
+      100% { opacity:0; transform: translate(var(--dx),var(--dy)) scale(0.2); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="card">
+  <div class="crown">👑</div>
+  <div class="photo-wrap">
+    <img src="photo.jpeg" alt="美女" />
+  </div>
+  <div class="title">今日美丽预报</div>
+
+  <button class="love-btn" id="btn" onclick="onPress(event)">
+    你今天真美 ✨
+  </button>
+
+  <div class="hint">点击领取今日美丽认证</div>
+</div>
+
+<script>
+  // 星星
+  const starsEl = document.getElementById("stars");
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement("div");
+    s.className = "star";
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}vw; top:${Math.random()*100}vh;
+      animation-duration:${1.5+Math.random()*3}s;
+      animation-delay:${-Math.random()*4}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // 花瓣
+  const petals = ["🌸","🌺","🌷","✿","❀","🌹"];
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement("div");
+    p.className = "petal";
+    p.textContent = petals[Math.floor(Math.random()*petals.length)];
+    p.style.cssText = `
+      left:${Math.random()*100}vw;
+      animation-duration:${6+Math.random()*8}s;
+      animation-delay:${-Math.random()*12}s;
+      font-size:${0.8+Math.random()*1.2}rem;
+    `;
+    document.body.appendChild(p);
+  }
+
+  // 语音
+  const sentences = [
+    "你今天真美", "你真的很漂亮", "你是部门最美的", "今天的你美丽动人", "你越来越漂亮了"
+  ];
+  function speak() {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(sentences[Math.floor(Math.random()*sentences.length)]);
+    u.lang = "zh-CN"; u.rate = 0.9; u.pitch = 1.2;
+    window.speechSynthesis.speak(u);
+  }
+
+  function onPress(e) {
+    speak();
+    ripple(e);
+    showBubble(e);
+    burst(e);
+  }
+
+  function ripple(e) {
+    const btn = document.getElementById("btn");
+    const r = document.createElement("span");
+    r.className = "ripple";
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    r.style.width = r.style.height = size + "px";
+    r.style.left = (e.clientX - rect.left - size/2) + "px";
+    r.style.top  = (e.clientY - rect.top  - size/2) + "px";
+    btn.appendChild(r);
+    r.addEventListener("animationend", () => r.remove());
+  }
+
+  function showBubble(e) {
+    const msgs = ["你今天真美 ✨","美！","今日颜值MAX！","闪闪发光！","太好看了！"];
+    const btn = document.getElementById("btn");
+    const rect = btn.getBoundingClientRect();
+    const bub = document.createElement("div");
+    bub.className = "bubble";
+    bub.textContent = msgs[Math.floor(Math.random()*msgs.length)];
+    bub.style.left = (rect.left + rect.width/2) + "px";
+    bub.style.top  = (rect.top - 20) + "px";
+    bub.style.transform = "translateX(-50%) translateY(-100%)";
+    document.body.appendChild(bub);
+    bub.addEventListener("animationend", () => bub.remove());
+  }
+
+  function burst(e) {
+    const icons = ["✨","💜","🌸","⭐","💫","🌟","🌺","👑"];
+    for (let i = 0; i < 12; i++) {
+      const b = document.createElement("span");
+      b.className = "burst";
+      b.textContent = icons[Math.floor(Math.random()*icons.length)];
+      const angle = Math.random() * 2 * Math.PI;
+      const dist  = 80 + Math.random() * 140;
+      b.style.setProperty("--dx", Math.cos(angle)*dist + "px");
+      b.style.setProperty("--dy", Math.sin(angle)*dist + "px");
+      b.style.left = e.clientX + "px";
+      b.style.top  = e.clientY + "px";
+      b.style.animationDelay = (Math.random()*0.15) + "s";
+      document.body.appendChild(b);
+      b.addEventListener("animationend", () => b.remove());
+    }
+  }
+</script>
+</body>
+</html>
